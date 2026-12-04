@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>电力热 · 电力行业政策与动态精选 · Elec-Hot</title>
+<meta name="description" content="电力行业最新政策、电网动态、新能源与电力市场资讯精选。聚合国家能源局、中电联等公开信息源。">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<!-- 顶部滚动进度条 -->
+<div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-bar" id="scroll-progress"></div></div>
+
+<div class="app-shell">
+  <!-- ============ 左侧导航栏（桌面端） ============ -->
+  <aside class="sidebar-nav" aria-label="主导航">
+    <a class="brand" href="/">
+      <span class="brand-mark">⚡</span>
+      <span class="brand-text">电力热</span>
+    </a>
+
+    <nav class="nav-scroll">
+      <div class="nav-label">浏览</div>
+      <div class="nav-group">
+        <a class="nav-link active" data-view="latest">
+          <span class="nav-icon">📰</span><span class="nav-text">最新动态</span>
+        </a>
+        <a class="nav-link" data-view="hot">
+          <span class="nav-icon">🔥</span><span class="nav-text">当前热点</span>
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+      <div class="nav-label">分类</div>
+      <div class="nav-group" id="side-cats">
+        <a class="nav-link" data-cat="政策"><span class="nav-icon dot" style="--d:#b3402a"></span><span class="nav-text">政策</span></a>
+        <a class="nav-link" data-cat="电网"><span class="nav-icon dot" style="--d:#176b75"></span><span class="nav-text">电网</span></a>
+        <a class="nav-link" data-cat="新能源"><span class="nav-icon dot" style="--d:#2f7d5c"></span><span class="nav-text">新能源</span></a>
+        <a class="nav-link" data-cat="市场"><span class="nav-icon dot" style="--d:#b8873a"></span><span class="nav-text">市场</span></a>
+        <a class="nav-link" data-cat="行业"><span class="nav-icon dot" style="--d:#59656b"></span><span class="nav-text">行业</span></a>
+        <a class="nav-link" data-cat="技术"><span class="nav-icon dot" style="--d:#7c5a24"></span><span class="nav-text">技术</span></a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="nav-link" data-view="about">
+        <span class="nav-icon">ℹ️</span><span class="nav-text">关于本站</span>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容区 ============ -->
+  <main id="main" class="main-col">
+    <!-- 移动端顶部条 -->
+    <header class="mobile-bar">
+      <a class="mobile-brand" href="/"><span class="brand-mark">⚡</span> 电力热</a>
+      <span class="mobile-title" id="mobile-title">最新动态</span>
+      <button id="theme-toggle-m" class="theme-toggle" title="切换深浅色" aria-label="切换深浅色">🌙</button>
+    </header>
+
+    <div class="page">
+      <!-- 搜索 -->
+      <form class="search-box" id="search-form" role="search" onsubmit="return false">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="search" id="search-input" name="q" placeholder="搜索标题和摘要" autocomplete="off">
+        <kbd class="search-kbd">/</kbd>
+      </form>
+
+      <!-- 当前热点卡片 -->
+      <section class="hot-card" id="hot-card" hidden>
+        <div class="hot-card-head">
+          <h2 class="hot-card-title"><span class="live-dot"></span>当前热点</h2>
+          <a class="hot-more" data-view="hot">完整榜单
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </a>
+        </div>
+        <ol class="hot-list" id="hot-list"></ol>
+      </section>
+
+      <!-- 精选 / 全部 -->
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="featured">精选</button>
+        <button class="mode-tab" data-mode="all">全部</button>
+      </div>
+
+      <!-- 分类横排 -->
+      <div class="category-bar" id="category-bar">
+        <button class="chip active" data-cat="">全部</button>
+        <button class="chip" data-cat="政策">政策</button>
+        <button class="chip" data-cat="电网">电网</button>
+        <button class="chip" data-cat="新能源">新能源</button>
+        <button class="chip" data-cat="市场">市场</button>
+        <button class="chip" data-cat="行业">行业</button>
+        <button class="chip" data-cat="技术">技术</button>
+      </div>
+
+      <!-- 资讯流 -->
+      <div id="feed-list"></div>
+      <div class="state-note" id="loading" hidden>加载中…</div>
+      <div class="state-note" id="empty-note" hidden>暂无内容</div>
+    </div>
+
+    <footer class="site-foot" id="about">
+      <p><strong>电力热 Elec-Hot</strong> · 电力行业政策与动态精选</p>
+      <p class="foot-sub">聚合国家能源局、中电联等公开信息源，仅供学习与行业参考。</p>
+      <p class="foot-meta" id="footer-status"></p>
+    </footer>
+  </main>
+</div>
+
+<!-- ============ 底部导航（移动端） ============ -->
+<nav class="bottom-nav" aria-label="底部导航">
+  <a class="bn-item active" data-view="latest"><span class="bn-icon">📰</span><span class="bn-text">最新</span></a>
+  <a class="bn-item" data-view="hot"><span class="bn-icon">🔥</span><span class="bn-text">热点</span></a>
+  <a class="bn-item" data-view="about"><span class="bn-icon">ℹ️</span><span class="bn-text">关于</span></a>
+</nav>
+
+<!-- ============ 详情弹层 ============ -->
+<div class="modal" id="detail-modal" hidden>
+  <div class="modal-mask" id="modal-mask"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="modal-meta" id="detail-meta"></div>
+      <button class="modal-close" id="modal-close" aria-label="关闭">✕</button>
+    </div>
+    <h2 class="modal-title" id="detail-title"></h2>
+    <div class="modal-summary" id="detail-summary"></div>
+    <div class="modal-content" id="detail-content"></div>
+    <a class="modal-link" id="detail-link" target="_blank" rel="noopener">阅读原文 →</a>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

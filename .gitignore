@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Vercel
+.vercel/
+
+# 本地开发数据（线上使用 api/data/ 内的快照）
+backend/app/data/
+
+# 设计参考素材（AIHOT 的 DOM/CSS/截图，仅供对照，不参与部署）
+ref/
+
+# 系统
+.DS_Store
+Thumbs.db
