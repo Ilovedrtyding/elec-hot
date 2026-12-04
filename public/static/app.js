@@ -26,6 +26,35 @@
   const categoryBar = $('#category-bar');
   const mobileTitle = $('#mobile-title');
 
+  /* ---------------- API 访问层 ----------------
+     本地/常规部署直接请求 /api/v1/xxx。
+     若平台做了 rewrite 导致函数拿不到原始路径（返回 404），
+     自动回退到 /api/index?__p=/api/v1/xxx 通道，并在本次会话内记住该模式。 */
+  const api = { qsMode: false, probed: false };
+
+  function qsUrl(path) {
+    const [p, q] = path.split('?');
+    return `/api/index?__p=${encodeURIComponent(p)}${q ? `&${q}` : ''}`;
+  }
+
+  function buildUrl(path) {
+    return api.qsMode ? qsUrl(path) : path;
+  }
+
+  async function apiFetch(path, opts) {
+    const res = await fetch(buildUrl(path), opts);
+    // 仅在「路径被改写」的典型症状（404/405）且尚未探测时，试一次 __p 通道
+    if (!api.qsMode && !api.probed && (res.status === 404 || res.status === 405)) {
+      api.probed = true;
+      const retry = await fetch(qsUrl(path), opts);
+      if (retry.ok) {
+        api.qsMode = true;
+        return retry;
+      }
+    }
+    return res;
+  }
+
   /* ---------------- 工具 ---------------- */
 
   function esc(s) {
@@ -216,7 +245,7 @@
 
     try {
       if (state.keyword) {
-        const r = await fetch(`/api/v1/search?q=${encodeURIComponent(state.keyword)}&window=${state.window}&limit=100`);
+        const r = await apiFetch(`/api/v1/search?q=${encodeURIComponent(state.keyword)}&window=${state.window}&limit=100`);
         const data = await r.json();
         const items = data.items || [];
         allItems = items;
@@ -229,7 +258,7 @@
       } else {
         const url = `/api/v1/daily?window=${state.window}&limit=200` +
           (state.category ? `&category=${encodeURIComponent(state.category)}` : '');
-        const r = await fetch(url);
+        const r = await apiFetch(url);
         const data = await r.json();
         let days = data.days || [];
 
@@ -265,7 +294,7 @@
 
   async function loadHot() {
     try {
-      const r = await fetch('/api/v1/hot?limit=20');
+      const r = await apiFetch('/api/v1/hot?limit=20');
       const data = await r.json();
       hotEvents = data.events || [];
       renderHot(hotEvents.slice(0, 6));
@@ -277,7 +306,7 @@
 
   async function loadStatus() {
     try {
-      const r = await fetch('/api/v1/status');
+      const r = await apiFetch('/api/v1/status');
       const d = await r.json();
       const at = d.last_refresh && d.last_refresh.at;
       $('#footer-status').textContent =
@@ -365,7 +394,7 @@
       return;
     }
     try {
-      const r = await fetch(`/api/v1/items/${encodeURIComponent(id)}/content?fetch=true`);
+      const r = await apiFetch(`/api/v1/items/${encodeURIComponent(id)}/content?fetch=true`);
       const d = await r.json();
       contentEl.textContent = d.content || '（未抓取到正文，可点击「阅读原文」查看）';
     } catch (e) {

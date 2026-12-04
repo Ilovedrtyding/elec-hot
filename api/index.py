@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "api", "data")
@@ -28,8 +29,36 @@ from app.main import app  # noqa: E402
 
 @app.middleware("http")
 async def _restore_original_path(request, call_next):
-    """兜底：若平台把路径改写成了函数自身的地址，尝试还原原始 /api/... 路径"""
+    """还原原始 /api/... 路径。
+
+    Serverless 平台做 rewrite 时，函数可能只看到自身地址（/api/index），
+    真实路径会丢失。这里按三级优先级还原，任一级命中即可正常工作：
+      1) 前端自愈回退显式携带的 ?__p=/api/v1/xxx（确定性最强，query 原样保留）
+      2) 平台透传的原始路径请求头
+      3) 直接命中（平台未改写路径，理想情况，无需处理）
+    """
     path = request.scope.get("path", "")
+    scope_qs = request.scope.get("query_string", b"") or b""
+
+    # 1) __p 显式通道：把它从 query 里摘掉，避免污染 FastAPI 的参数解析
+    if scope_qs:
+        raw_qs = scope_qs.decode("utf-8", "replace")
+        pairs = [p for p in raw_qs.split("&") if p]
+        target = None
+        kept = []
+        for pair in pairs:
+            key, _, value = pair.partition("=")
+            if key == "__p":
+                target = unquote(value)
+            else:
+                kept.append(pair)
+        if target and target.startswith("/api/"):
+            request.scope["path"] = target.split("?", 1)[0]
+            request.scope["query_string"] = "&".join(kept).encode("utf-8")
+            request.scope["raw_path"] = request.scope["path"].encode("utf-8")
+            return await call_next(request)
+
+    # 2) 平台请求头
     if path in ("/api/index", "/api/index.py", "/api"):
         for header in (
             "x-original-path",
