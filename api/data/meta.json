@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-04T11:22:56+08:00",
-  "total": 52,
-  "new_items": 0,
+  "generated_at": "2026-12-05T16:40:28+08:00",
+  "total": 66,
+  "new_items": 22,
   "keep_days": 45,
-  "dropped_expired": 12,
-  "dropped_placeholder": 12,
+  "dropped_expired": 8,
+  "dropped_placeholder": 0,
   "sources": {
+    "南方电网": 23,
     "国家能源局": 20,
     "中电联": 16,
-    "南方电网": 13,
-    "国家发改委": 3
+    "国家发改委": 7
   },
   "categories": {
-    "政策": 23,
-    "行业": 16,
-    "电网": 13
+    "政策": 27,
+    "电网": 23,
+    "行业": 16
   }
 }
